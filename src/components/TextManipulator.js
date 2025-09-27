@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { textUtils } from '../utils/textUtils';
 import { exportUtils } from '../utils/exportUtils';
+import { stylingUtils } from '../utils/stylingUtils';
 import './TextManipulator.css';
 
 const TextManipulator = () => {
@@ -8,6 +9,13 @@ const TextManipulator = () => {
   const [wordCount, setWordCount] = useState(0);
   const [charCount, setCharCount] = useState(0);
   const [charCountNoSpaces, setCharCountNoSpaces] = useState(0);
+  
+  // Styling states
+  const [showStylingPanel, setShowStylingPanel] = useState(false);
+  const [fontSize, setFontSize] = useState(16);
+  const [fontWeight, setFontWeight] = useState('normal');
+  
+  const textAreaRef = useRef(null);
 
   // Update counts whenever text changes
   useEffect(() => {
@@ -33,6 +41,19 @@ const TextManipulator = () => {
     setText('');
   };
 
+  // Styling handlers
+  const handleApplyFontStyles = () => {
+    // Font styles are already applied via inline styles on the textarea
+    // This function can be used for future HTML export functionality
+    console.log('Font styles applied:', { fontSize, fontWeight });
+  };
+
+  const handleClearStyles = () => {
+    // Reset to default values
+    setFontSize(16);
+    setFontWeight('normal');
+  };
+
   return (
     <div className="text-manipulator">
       <div className="text-area-container">
@@ -50,15 +71,78 @@ const TextManipulator = () => {
             </span>
           </div>
         </div>
-        
-        <textarea
-          className="text-input"
-          value={text}
-          onChange={handleTextChange}
-          placeholder="Type or paste your text here..."
-          rows="10"
-        />
+
+        <div className="text-input-container">
+          <div className="text-input-controls">
+            <button 
+              className="styling-toggle"
+              onClick={() => setShowStylingPanel(!showStylingPanel)}
+            >
+              {showStylingPanel ? 'Hide Font Settings' : 'Show Font Settings'}
+            </button>
+          </div>
+          
+          <textarea
+            ref={textAreaRef}
+            className="text-input"
+            value={text}
+            onChange={handleTextChange}
+            placeholder="Type or paste your text here..."
+            rows="10"
+            style={{
+              fontSize: `${fontSize}px`,
+              fontWeight: fontWeight
+            }}
+          />
+        </div>
       </div>
+
+      {showStylingPanel && (
+        <div className="styling-panel">
+          <h3>Font Settings</h3>
+          
+          <div className="font-controls">
+            <div className="font-control-row">
+              <div className="font-control-group">
+                <label>Font Size:</label>
+                <input
+                  type="number"
+                  value={fontSize}
+                  onChange={(e) => setFontSize(parseInt(e.target.value) || 16)}
+                  min="8"
+                  max="72"
+                  className="font-size-input"
+                />
+                <span className="font-size-unit">px</span>
+              </div>
+              
+              <div className="font-control-group">
+                <label>Font Weight:</label>
+                <select 
+                  value={fontWeight} 
+                  onChange={(e) => setFontWeight(e.target.value)}
+                  className="font-weight-select"
+                >
+                  {stylingUtils.getAvailableFontWeights().map(weight => (
+                    <option key={weight.value} value={weight.value}>
+                      {weight.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            
+            <div className="font-actions">
+              <button 
+                className="clear-styles-btn"
+                onClick={handleClearStyles}
+              >
+                Reset to Default
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="controls-section">
         <div className="manipulation-buttons">
